@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="pt-pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Análise de Performance - FX Pro</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@700&family=Figtree:wght@400;700&display=swap" rel="stylesheet">
+    
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <style>
+        :root {
+            --text-color: #24282A;
+            --header-color: #231372;
+            --highlight-color: #20E2C8;
+            --accent-color: #6106AF;
+            --accent-danger: #D90368;
+            --bg-light: #f4f7f6;
+            --bg-white: #ffffff;
+        }
+
+        body {
+            font-family: 'Figtree', sans-serif;
+            color: var(--text-color);
+            background-color: var(--bg-light);
+            margin: 0;
+            line-height: 1.6;
+        }
+
+        header.main-header {
+            background-color: var(--bg-white);
+            padding: 1.5em;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        header.main-header svg {
+            height: 70px;
+            width: auto;
+        }
+
+        main {
+            padding: 2em;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1, h2, h3 {
+            font-family: 'Barlow', sans-serif;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--header-color);
+        }
+
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 0.5em;
+            text-align: center;
+        }
+        
+        h2 {
+            font-size: 1.8em;
+            border-bottom: 3px solid var(--highlight-color);
+            padding-bottom: 0.3em;
+            margin-top: 2em;
+            margin-bottom: 1em;
+        }
+
+        .highlight {
+            color: var(--highlight-color);
+        }
+
+        .card {
+            background: var(--bg-white);
+            border-radius: 8px;
+            padding: 1.5em;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            margin-bottom: 1.5em;
+        }
+        
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5em;
+            text-align: center;
+        }
+        
+        .kpi-card {
+            padding: 2em 1em;
+        }
+
+        .kpi-card h3 {
+            margin: 0 0 0.5em 0;
+            font-size: 1em;
+            color: var(--header-color);
+        }
+
+        .kpi-card .value {
+            font-size: 2.2em;
+            font-weight: 700;
+            color: var(--accent-color);
+        }
+        
+        .kpi-card .context {
+            font-size: 0.9em;
+            color: #6c757d;
+        }
+        
+        .chart-container {
+            position: relative;
+            width: 100%;
+            margin-top: 1em;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1em;
+        }
+
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        th {
+            background-color: var(--header-color);
+            color: var(--bg-white);
+            font-family: 'Barlow', sans-serif;
+            text-transform: uppercase;
+            font-size: 0.9em;
+        }
+        
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        
+        tr:hover {
+            background-color: #f1f1f1;
+        }
+
+    </style>
+</head>
+<body>
+
+    <header class="main-header">
+        <svg id="Camada_2" data-name="Camada 2" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 837.7 245.66">
+          <defs><style>.cls-4{fill:#24282a}</style></defs>
+          <g id="Camada_1" data-name="Camada 1">
+            <g>
+              <g>
+                <path class="cls-4" d="M452.05,129.69v18.74c0,1.99-1.61,3.6-3.6,3.6h-67.98c-1.99,0-3.6-1.61-3.6-3.6V42.63c0-1.99,1.61-3.6,3.6-3.6h20.9c1.99,0,3.6,1.61,3.6,3.6v83.46h43.47c1.99,0,3.6,1.61,3.61,3.59Z"/>
+                <path class="cls-4" d="M821.22,116.37l-2.89-5.46c17.91-12.4,22.38-36.97,9.99-54.88-7.37-10.65-19.49-17-32.44-17h-41.65c-1.99,0-3.6,1.61-3.6,3.6v105.8c0,1.99,1.61,3.6,3.6,3.6h20.81c2.04,0,3.7-1.66,3.7-3.7v-30.56c0-.77.63-1.4,1.4-1.4h8.8c.52,0,1,.29,1.24.75l.23.43,17.21,32.51c.64,1.22,1.91,1.98,3.29,1.98h23.18c2,0,3.62-1.63,3.62-3.63,0-.59-.15-1.17-.42-1.69l-16.06-30.34ZM805.1,85.93c-2.59,4.22-7.18,6.79-12.13,6.78h-14.24v-28.46h14.9v.02c7.86.37,13.93,7.03,13.56,14.89-.11,2.4-.83,4.73-2.09,6.78h0Z"/>
+                <path class="cls-4" d="M370.4,140.66c.53.99.24,2.22-.67,2.87-26.46,18.91-63.23,12.79-82.14-13.66s-12.79-63.23,13.66-82.14c20.48-14.64,47.99-14.64,68.47,0,.91.66,1.19,1.88.67,2.88l-10.45,19.73c-.93,1.76-3.11,2.42-4.87,1.49-.2-.1-.38-.23-.55-.36-13.36-10.51-32.71-8.21-43.22,5.15s-8.21,32.71,5.15,43.22c11.17,8.79,26.91,8.79,38.08,0,1.55-1.24,3.82-.99,5.06.57.14.17.26.36.37.56l10.44,19.73Z"/>
+                <path class="cls-4" d="M487.03,64.97v18.73h37.96c1.99,0,3.6,1.61,3.6,3.6v16.46c0,1.99-1.61,3.6-3.6,3.6h-37.96v18.73h49.15c1.99,0,3.6,1.61,3.6,3.6v18.74c0,1.99-1.61,3.6-3.6,3.6h-73.66c-1.99,0-3.6-1.61-3.6-3.6V42.63c0-1.99,1.61-3.6,3.6-3.6h73.66c1.99,0,3.6,1.61,3.6,3.6v18.65c0,2.04-1.65,3.69-3.69,3.69h-49.06Z"/>
+                <path class="cls-4" d="M691.37,64.97v18.73h37.96c1.99,0,3.6,1.61,3.6,3.6v16.46c0,1.99-1.61,3.6-3.6,3.6h-37.96v18.73h49.15c1.99,0,3.6,1.61,3.6,3.6v18.74c0,1.99-1.61,3.6-3.6,3.6h-73.66c-1.99,0-3.6-1.61-3.6-3.6V42.63c0-1.99,1.61-3.6,3.6-3.6h73.66c1.99,0,3.6,1.61,3.6,3.6v18.65c0,2.04-1.65,3.69-3.69,3.69h-49.06Z"/>
+                <path class="cls-4" d="M656.55,42.1l-42.22,107.61c-.55,1.4-1.9,2.32-3.41,2.32h-18.86c-1.51,0-2.86-.92-3.41-2.32L546.44,42.1c-.45-1.15.11-2.46,1.27-2.91.26-.1.54-.16.82-.16h24.31c1.54,0,2.92.96,3.45,2.41l25.21,69.57,15.99-44.09c.27-.74-.12-1.55-.85-1.82-.15-.06-.32-.08-.48-.08h-15.82c-1.24,0-2.25-1-2.25-2.25,0-.26.05-.52.13-.77l7.45-20.56c.53-1.45,1.9-2.41,3.44-2.41h45.35c1.24,0,2.25,1.01,2.25,2.25,0,.28-.05.56-.16.82"/>
+              </g>
+              <g>
+                <path class="cls-4" d="M310.46,207.36c0,.24-.09.46-.27.62-.22.17-.5.26-.77.24h-6.76c-.33,0-.66-.11-.92-.32-.28-.21-.49-.5-.61-.82l-1.57-4.57h-12.07l-1.55,4.55c-.09.33-.29.62-.57.82-.28.21-.62.33-.98.32h-6.74c-.28.02-.55-.06-.77-.23-.18-.16-.29-.39-.27-.63,0-.19.05-.37.12-.55l12.72-32.27c.14-.34.38-.64.68-.86.27-.2.6-.31.94-.31h5.02c.34,0,.67.12.94.32.29.21.51.51.63.85l12.69,32.29c.07.17.11.36.12.55m-13.36-12.05l-3.6-10.55-3.6,10.55h7.2Z"/>
+                <path class="cls-4" d="M338.14,174.64c0-.34.13-.66.37-.89.23-.24.56-.38.89-.37h10.81c3.16-.05,6.28.71,9.06,2.23,2.61,1.44,4.77,3.58,6.23,6.19,1.52,2.76,2.29,5.86,2.24,9.01.05,3.14-.72,6.23-2.24,8.98-1.46,2.6-3.61,4.74-6.23,6.17-2.78,1.51-5.9,2.27-9.06,2.21h-10.81c-.7,0-1.26-.56-1.26-1.26v-32.27ZM350.21,199.97c3.23.04,6.21-1.71,7.74-4.55.77-1.42,1.16-3.01,1.14-4.62.02-1.66-.37-3.3-1.14-4.76-1.5-2.87-4.5-4.65-7.74-4.59l-3.43.02v18.5h3.43Z"/>
+                <path class="cls-4" d="M425.13,173.56c.18.15.28.38.26.62,0,.2-.04.39-.12.57l-12.72,32.27c-.13.35-.36.65-.65.87-.27.21-.6.32-.94.32h-5.02c-.35,0-.68-.12-.95-.33-.29-.21-.52-.5-.64-.83l-12.67-32.29c-.07-.17-.11-.36-.12-.55,0-.23.09-.46.26-.61.22-.16.49-.25.76-.23h6.76c.34,0,.67.11.94.32.28.21.48.51.58.85l7.55,21,7.67-21.05c.1-.34.31-.63.6-.83.27-.2.59-.31.93-.31h6.76c.27-.02.54.06.76.21"/>
+                <path class="cls-4" d="M452.9,174.64c-.02-.34.1-.68.33-.93.25-.23.59-.35.93-.33h22.4c.34-.02.68.1.93.33.23.25.35.59.33.93v5.48c.02.34-.1.67-.32.93-.25.24-.59.36-.94.33h-15.12v5.76h11.48c.37-.02.73.1,1.01.35.26.25.39.61.37.97v4.53c.02.35-.12.69-.37.93-.28.24-.64.36-1.01.33h-11.48v5.93h15.12c.47-.03.92.13,1.27.44.32.31.49.74.46,1.18v5.14c.02.34-.11.66-.35.9-.26.23-.6.35-.94.33h-22.85c-.34.02-.67-.09-.93-.32-.23-.25-.36-.58-.33-.92v-32.29Z"/>
+                <path class="cls-4" d="M534.29,207.26c0,.51-.4.92-.9.93,0,0,0,0,0,0h-7.12c-.29.02-.58-.06-.82-.23-.27-.24-.48-.52-.63-.85l-5.1-9.81h-3.55v9.62c.02.34-.11.68-.35.93-.26.23-.61.35-.96.33h-6.1c-.34.02-.67-.1-.92-.33-.23-.25-.34-.59-.32-.93v-32.29c-.01-.34.11-.66.35-.9.23-.24.56-.37.89-.36h12.22c2.26-.04,4.49.47,6.5,1.49,1.85.95,3.38,2.42,4.42,4.23,1.09,1.94,1.64,4.14,1.59,6.36.03,2.04-.46,4.06-1.42,5.86-.92,1.71-2.29,3.13-3.96,4.12l6.1,11.31c.1.16.14.34.14.52m-18.17-17.41h4.45c.77.01,1.52-.2,2.18-.6.64-.39,1.16-.95,1.51-1.62.37-.69.56-1.46.55-2.24s-.18-1.51-.55-2.18c-.35-.63-.88-1.15-1.51-1.5-.67-.36-1.42-.55-2.18-.53h-4.45v8.67Z"/>
+                <path class="cls-4" d="M561.13,174.64c-.02-.34.1-.68.33-.93.25-.23.59-.35.93-.33h23.24c.34-.02.68.1.93.33.23.25.35.59.33.93v5.74c.02.35-.1.68-.33.94-.25.24-.58.37-.93.35h-7.31v25.55c.02.35-.1.69-.33.94-.26.23-.6.35-.95.32h-6.1c-.64.06-1.2-.4-1.26-1.04,0-.07,0-.15,0-.22v-25.55h-7.29c-.34.02-.68-.1-.93-.35-.23-.26-.35-.6-.33-.94v-5.74Z"/>
+                <path class="cls-4" d="M623.9,207.24c.07.44-.23.86-.68.93-.07.01-.15.01-.22,0h-6.79c-.46.06-.87-.27-.93-.73,0-.07,0-.14,0-.2v-32.94c-.06-.44.26-.85.7-.9.07,0,.15,0,.22,0h6.79c.44-.06.84.25.9.69,0,.07,0,.14,0,.21v32.94Z"/>
+                <path class="cls-4" d="M652.91,204.31c.01-.3.1-.6.26-.86l2.81-5.05c.2-.41.62-.67,1.07-.67.27.01.54.08.79.19,1.47.68,2.99,1.24,4.55,1.68,1.51.41,3.06.61,4.62.61,1.06.03,2.12-.21,3.06-.7.75-.34,1.24-1.07,1.25-1.89,0-.58-.25-1.13-.7-1.5-.6-.49-1.27-.86-2-1.12-.87-.33-2.09-.73-3.66-1.19-2.07-.58-4.08-1.36-6-2.34-1.43-.74-2.65-1.83-3.54-3.18-.87-1.47-1.29-3.15-1.22-4.86-.05-2.05.57-4.07,1.76-5.74,1.2-1.62,2.82-2.88,4.69-3.63,2.01-.83,4.17-1.25,6.35-1.23,1.47,0,2.94.17,4.37.5,1.37.3,2.71.73,4.01,1.26,1.03.42,2.02.93,2.95,1.52.41.21.68.62.71,1.07-.03.32-.13.63-.31.9l-2.83,5.14c-.17.38-.56.62-.98.62-.37-.02-.73-.13-1.05-.31-1.18-.62-2.41-1.14-3.68-1.56-1.23-.37-2.51-.55-3.8-.54-.91-.02-1.81.2-2.6.64-.64.29-1.07.92-1.1,1.62,0,.7.47,1.3,1.41,1.8,1.45.69,2.97,1.25,4.53,1.65,2.14.6,4.22,1.37,6.24,2.3,1.52.71,2.84,1.79,3.83,3.14,1.03,1.52,1.53,3.33,1.45,5.16.04,2.1-.58,4.15-1.79,5.87-1.23,1.71-2.91,3.04-4.86,3.85-2.15.91-4.46,1.36-6.79,1.33-2.35,0-4.68-.31-6.95-.9-2.2-.56-4.31-1.43-6.26-2.6-.38-.19-.61-.58-.62-1"/>
+                <path class="cls-4" d="M717.37,207.24c.07.44-.23.86-.68.93-.08.01-.15.01-.23,0h-6.79c-.46.06-.87-.27-.93-.73,0-.07,0-.14,0-.2v-32.94c-.06-.44.26-.85.7-.9.07,0,.15,0,.22,0h6.79c.44-.06.84.24.9.68,0,.07.01.15,0,.22v32.94Z"/>
+                <path class="cls-4" d="M778.6,173.61c.17.19.26.44.24.69v32.96c.02.26-.07.51-.25.69-.19.17-.43.25-.68.24h-6.48c-.75,0-1.45-.41-1.81-1.07l-13.38-20.36v20.5c.02.25-.07.51-.25.69-.19.17-.43.25-.68.24h-6.79c-.25.01-.49-.07-.68-.24-.18-.18-.27-.44-.25-.69v-32.95c-.02-.25.07-.51-.25-.69.19-.17.43-.25.68-.24h7.03c.75.04,1.42.46,1.79,1.12l12.88,19.15v-19.34c-.02-.25.07-.5.24-.69.18-.17.42-.25.67-.24h6.79c.25-.02.5.07.69.24"/>
+                <path class="cls-4" d="M827.49,200.03c.61-.16,1.2-.37,1.76-.66v-6.14c-.01-.34.12-.67.37-.91.24-.23.56-.36.89-.36h5.98c.32,0,.64.13.86.37.23.24.36.56.36.89v11.36c0,.26-.07.51-.19.74-.1.23-.27.42-.48.55-1.63.97-3.4,1.7-5.25,2.14-1.96.55-3.98.85-6.01.88-3.24.03-6.43-.79-9.24-2.4-2.75-1.56-5.04-3.82-6.63-6.55-1.63-2.77-2.47-5.93-2.44-9.15s3.42-12.47,9.05-15.67c2.81-1.61,6-2.44,9.24-2.41,1.91.02,3.81.34,5.62.94,1.76.51,3.41,1.35,4.86,2.47.33.23.53.62.52,1.02,0,.24-.07.47-.22.67l-3.5,5.26c-.19.32-.53.51-.91.5-.3,0-.59-.1-.81-.31-.78-.65-1.68-1.13-2.64-1.44-.93-.33-1.92-.5-2.91-.51-1.71-.02-3.39.42-4.88,1.26-1.45.82-2.66,2-3.5,3.44-1.71,2.96-1.71,6.61,0,9.57.84,1.44,2.05,2.62,3.5,3.44,1.49.84,3.17,1.28,4.88,1.26.58-.02,1.16-.11,1.72-.27"/>
+              </g>
+              <path style="fill:url(#a);clip-path:url(#b)" d="M239.71,6.67L147.93,240.61c-1.2,3.05-4.14,5.05-7.41,5.05h-41c-3.27,0-6.21-2.01-7.41-5.05L.34,6.67C-.64,4.16.59,1.32,3.1.34,3.67.11,4.28,0,4.89,0h52.84c3.35,0,6.34,2.1,7.48,5.25l54.82,151.23,34.75-95.85c.58-1.6-.25-3.37-1.85-3.95-.34-.12-.69-.19-1.05-.18h-34.39c-2.7,0-4.88-2.19-4.88-4.88,0-.57.1-1.13.29-1.66l16.2-44.7c1.14-3.15,4.13-5.25,7.49-5.25h98.59c2.7,0,4.88,2.19,4.88,4.88,0,.61-.11,1.22-.34,1.78"/>
+            </g>
+          </g>
+          <defs>
+              <linearGradient id="a" data-name="Gradiente sem nome 10" x1="5622.93" y1="5321.6" x2="5624.11" y2="5322.12" gradientTransform="matrix(240.05 0 0 -245.66 -1349792.92 1307463.94)" gradientUnits="userSpaceOnUse">
+                  <stop offset="0" stop-color="#1b1f59"/>
+                  <stop offset="1" stop-color="#0fc"/>
+              </linearGradient>
+              <clipPath id="b"><path style="fill:none" d="M0 0h240.06v245.66H0z"/></clipPath>
+          </defs>
+        </svg>
+    </header>
+
+    <main>
+        <h1>Análise de Performance <span class="highlight">FX Pro FTDs</span></h1>
+        
+        <div class="card">
+            <p>Esta página apresenta uma análise detalhada do desempenho da marca FX Pro, focando no funil de conversão desde os Registos até aos First Time Deposits (FTDs). A análise divide-se em três perspetivas: a evolução temporal, a análise geográfica e o desempenho por equipa.</p>
+        </div>
+
+        <h2>Análise Temporal (Desde 2023)</h2>
+        
+        <div class="card">
+             <h3>Evolução Mensal: Custo, Lucro, Registos e FTDs</h3>
+            <div class="chart-container">
+                <canvas id="temporalChart"></canvas>
+            </div>
+        </div>
+
+        <h2>Análise Geográfica</h2>
+        <div class="kpi-grid">
+            <div class="card kpi-card">
+                <h3>País com Mais Registos</h3>
+                <div class="value">1,407</div>
+                <div class="context">África do Sul</div>
+            </div>
+             <div class="card kpi-card">
+                <h3>País com Mais FTDs</h3>
+                <div class="value">200</div>
+                <div class="context">África do Sul</div>
+            </div>
+             <div class="card kpi-card">
+                <h3>Melhor Retorno (Lucro)</h3>
+                <div class="value">€151,111</div>
+                <div class="context">Indonésia</div>
+            </div>
+        </div>
+        <div class="card">
+            <h3>Análise por País: Lucro, Registos e FTDs</h3>
+            <p><small>Nota: Apenas países com atividade (Registos ou FTDs) são mostrados.</small></p>
+            <div class="chart-container">
+                <canvas id="geoChart"></canvas>
+            </div>
+        </div>
+        
+        <h2>Análise por Equipa</h2>
+        <div class="kpi-grid">
+             <div class="card kpi-card">
+                <h3>Equipa com Mais Registos</h3>
+                <div class="value">863</div>
+                <div class="context">CA</div>
+            </div>
+            <div class="card kpi-card">
+                <h3>Equipa com Mais FTDs</h3>
+                <div class="value">186</div>
+                <div class="context">CA</div>
+            </div>
+             <div class="card kpi-card">
+                <h3>Equipa com Maior Lucro</h3>
+                <div class="value">€162,935</div>
+                <div class="context">ADDAPP</div>
+            </div>
+        </div>
+        <div class="card">
+            <h3>Análise por Equipa: Lucro, Registos e FTDs</h3>
+            <div class="chart-container">
+                <canvas id="teamChart"></canvas>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>CPP Máximo por GEO (Ordem Decrescente)</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>GEO (País)</th>
+                        <th>Max CPP</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td>🇰🇼 Kuwait</td><td>250,00 €</td></tr>
+                    <tr><td>🇸🇦 Saudi Arabia</td><td>250,00 €</td></tr>
+                    <tr><td>🇦🇪 United Arab Emirates</td><td>250,00 €</td></tr>
+                    <tr><td>🇶🇦 Qatar</td><td>250,00 €</td></tr>
+                    <tr><td>🇴🇲 Oman</td><td>250,00 €</td></tr>
+                    <tr><td>🇪🇬 Egypt</td><td>100,00 €</td></tr>
+                    <tr><td>🇲🇾 Malaysia</td><td>100,00 €</td></tr>
+                    <tr><td>🇮🇩 Indonesia</td><td>100,00 €</td></tr>
+                    <tr><td>🇿🇦 South Africa</td><td>100,00 €</td></tr>
+                    <tr><td>🇻🇳 Vietnam</td><td>80,00 €</td></tr>
+                    <tr><td>🇹🇭 Thailand</td><td>80,00 €</td></tr>
+                    <tr><td>🇵🇭 Philippines</td><td>80,00 €</td></tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <h2>Análise Cruzada e Conclusões</h2>
+        <div class="card">
+            <h3>Principais Conclusões</h3>
+            <ul>
+                <li><strong>Geração de Volume vs. Lucratividade:</strong> Existe uma clara desconexão entre as equipas/geografias que geram mais volume (Registos e FTDs) e as que geram lucro. A equipa <strong>CA</strong> e a <strong>África do Sul</strong> são líderes em volume de conversões, mas operam com prejuízo. Em contraste, a equipa <strong>ADDAPP</strong>, com um volume modesto de conversões, gera a quase totalidade do lucro, concentrando-se na <strong>Indonésia</strong>.</li>
+                <li><strong>Pico de Performance e Investimento:</strong> A atividade de registos e FTDs começou a ganhar tração no final de 2024. No entanto, o pico de lucratividade ocorre na segunda metade de 2025 (Agosto e Setembro), coincidindo com uma drástica redução dos custos. Isto sugere que o investimento inicial está a maturar ou que as campanhas mais recentes são significativamente mais eficientes.</li>
+                <li><strong>Eficiência de Custo:</strong> A equipa <strong>ADDAPP</strong> destaca-se pela sua incrível eficiência. Com apenas €2.037 de custo, gerou €162.935 de lucro, mostrando um ROI excecional. No outro extremo, equipas como <strong>JLS</strong> e <strong>YES</strong> têm os custos mais elevados e geram os maiores prejuízos, indicando uma necessidade urgente de otimização das suas campanhas.</li>
+                <li><strong>Oportunidades Geográficas:</strong> A <strong>Indonésia</strong> é, de longe, o mercado mais lucrativo. O <strong>Vietname</strong> e os <strong>Emirados Árabes Unidos</strong> também mostram um bom potencial de lucro. Mercados como a <strong>África do Sul</strong>, apesar do alto volume de conversão, representam um desafio financeiro significativo, com um prejuízo de mais de €40.000.</li>
+            </ul>
+            <h3>Recomendações Estratégicas</h3>
+            <ol>
+                <li><strong>Replicar o Sucesso:</strong> Analisar a fundo as estratégias da equipa <strong>ADDAPP</strong> na <strong>Indonésia</strong> para replicar o seu sucesso noutras geografias e com outras equipas.</li>
+                <li><strong>Otimização Urgente:</strong> Rever as campanhas das equipas <strong>JLS</strong>, <strong>YES</strong> e <strong>SPN</strong>, que são responsáveis pela maior parte do prejuízo. O mesmo se aplica à estratégia para a <strong>África do Sul</strong>, que, apesar de converter bem, tem um custo de aquisição insustentável.</li>
+                <li><strong>Foco no Lucro:</strong> A estratégia geral deve ser reorientada de volume para lucratividade, priorizando os canais, equipas e geografias que demonstram um retorno financeiro positivo.</li>
+            </ol>
+        </div>
+
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            
+            // Cores do Branding para os gráficos
+            const brandColors = {
+                primary: '#231372', // Roxo escuro
+                secondary: '#20E2C8', // Ciano
+                accent: '#D90368', // Rosa forte
+                highlight: '#FCA311', // Laranja para 4ª cor
+                primaryTransparent: 'rgba(35, 19, 114, 0.6)',
+                accentTransparent: 'rgba(217, 3, 104, 0.6)'
+            };
+
+            // --- Dados Corretos para Análise Temporal ---
+            const temporalData = {
+                labels: ['Set 2024', 'Out 2024', 'Nov 2024', 'Dez 2024', 'Jan 2025', 'Fev 2025', 'Mar 2025', 'Abr 2025', 'Mai 2025', 'Jun 2025', 'Jul 2025', 'Ago 2025', 'Set 2025', 'Out 2025'],
+                regs: [62, 182, 209, 210, 193, 174, 216, 163, 115, 96, 86, 84, 119, 50],
+                ftds: [3, 17, 22, 20, 15, 22, 37, 32, 21, 27, 17, 24, 35, 10],
+                costs: [18112, 19415, 21071, 22230, 11416, 15993, 20408, 6146, 1898, 1264, 3368, 3365, 3454, 0],
+                profit: [-17949.81, -16540.28, -10669.66, -12124.19, -6787.82, -12090.12, -15931.78, 2888.29, 6852.9, 13933.92, 17217.07, 13479.72, 67550.28, 72129.04]
+            };
+            
+            const ctxTemporal = document.getElementById('temporalChart').getContext('2d');
+            new Chart(ctxTemporal, {
+                type: 'bar',
+                data: {
+                    labels: temporalData.labels,
+                    datasets: [
+                        { label: 'Custo (€)', data: temporalData.costs, backgroundColor: brandColors.primaryTransparent, yAxisID: 'yEuro' },
+                        { label: 'Lucro (€)', data: temporalData.profit, backgroundColor: brandColors.accentTransparent, yAxisID: 'yEuro' },
+                        { label: 'Registos', data: temporalData.regs, borderColor: brandColors.highlight, backgroundColor: brandColors.highlight, type: 'line', yAxisID: 'yCount', tension: 0.3 },
+                        { label: 'FTDs', data: temporalData.ftds, borderColor: brandColors.secondary, backgroundColor: brandColors.secondary, type: 'line', yAxisID: 'yCount', tension: 0.3 }
+                    ]
+                },
+                options: {
+                    responsive: true, plugins: { legend: { position: 'top' } },
+                    scales: {
+                        yEuro: { type: 'linear', display: true, position: 'left', title: { display: true, text: 'Valor (€)'} },
+                        yCount: { type: 'logarithmic', display: true, position: 'right', title: { display: true, text: 'Nº de Eventos (Escala Log)'}, grid: { drawOnChartArea: false }, min: 1 }
+                    }
+                }
+            });
+
+            // --- Dados Corretos para Análise Geográfica ---
+            const geoData = {
+                labels: ['South Africa', 'Indonesia', 'UAE', 'Malaysia', 'Egypt', 'Saudi Arabia', 'Philippines', 'Viet Nam', 'Thailand', 'Oman', 'Qatar', 'Kuwait'],
+                regs: [1407, 92, 110, 149, 88, 27, 26, 22, 17, 8, 8, 5],
+                ftds: [200, 12, 31, 42, 6, 0, 0, 6, 1, 0, 3, 1],
+                profit: [-40710.51, 151110.8, 15570.02, -4658.72, -4004.36, -8264.75, -12083.21, 16034.51, -9378.76, -873.02, -1701.66, -1873.62]
+            };
+            
+            const ctxGeo = document.getElementById('geoChart').getContext('2d');
+            new Chart(ctxGeo, {
+                type: 'bar',
+                data: {
+                    labels: geoData.labels,
+                    datasets: [
+                        { label: 'Lucro (€)', data: geoData.profit, backgroundColor: (context) => context.raw >= 0 ? brandColors.primaryTransparent : brandColors.accentTransparent, borderColor: (context) => context.raw >= 0 ? brandColors.primary : brandColors.accent, borderWidth: 1, yAxisID: 'yEuro', order: 2 },
+                        { label: 'Registos', data: geoData.regs, borderColor: brandColors.highlight, backgroundColor: brandColors.highlight, type: 'line', yAxisID: 'yCount', order: 1 },
+                        { label: 'FTDs', data: geoData.ftds, borderColor: brandColors.secondary, backgroundColor: brandColors.secondary, type: 'line', yAxisID: 'yCount', order: 1 }
+                    ]
+                },
+                options: {
+                    responsive: true, plugins: { legend: { position: 'top' } },
+                    scales: {
+                        yEuro: { type: 'linear', display: true, position: 'left', title: { display: true, text: 'Lucro (€)'} },
+                        yCount: { type: 'logarithmic', display: true, position: 'right', title: { display: true, text: 'Nº de Eventos (Escala Log)'}, grid: { drawOnChartArea: false }, min: 1 }
+                    }
+                }
+            });
+
+            // --- Dados Corretos para Análise por Equipa ---
+            const teamData = {
+                labels: ['ADDAPP', 'CA', 'YES', 'JLS', 'AV', 'HSTP', 'SPN', 'G13', 'MAO'],
+                regs: [66, 863, 484, 317, 79, 78, 51, 19, 2],
+                ftds: [16, 186, 47, 28, 1, 15, 8, 1, 0],
+                profit: [162935.05, 18864.25, -34954.83, -48158.8, -4682.8, -5924.62, -13966.77, -2990.13, -251.41]
+            };
+
+            const ctxTeam = document.getElementById('teamChart').getContext('2d');
+            new Chart(ctxTeam, {
+                 type: 'bar',
+                data: {
+                    labels: teamData.labels,
+                    datasets: [
+                        { label: 'Lucro (€)', data: teamData.profit, backgroundColor: (context) => context.raw >= 0 ? brandColors.primaryTransparent : brandColors.accentTransparent, borderColor: (context) => context.raw >= 0 ? brandColors.primary : brandColors.accent, borderWidth: 1, yAxisID: 'yEuro', order: 2 },
+                        { label: 'Registos', data: teamData.regs, borderColor: brandColors.highlight, backgroundColor: brandColors.highlight, type: 'line', yAxisID: 'yCount', order: 1 },
+                        { label: 'FTDs', data: teamData.ftds, borderColor: brandColors.secondary, backgroundColor: brandColors.secondary, type: 'line', yAxisID: 'yCount', order: 1 }
+                    ]
+                },
+                options: {
+                    responsive: true, plugins: { legend: { position: 'top' } },
+                    scales: {
+                        yEuro: { type: 'linear', display: true, position: 'left', title: { display: true, text: 'Lucro (€)'} },
+                        yCount: { type: 'logarithmic', display: true, position: 'right', title: { display: true, text: 'Nº de Eventos (Escala Log)'}, grid: { drawOnChartArea: false }, min: 1 }
+                    }
+                }
+            });
+
+        });
+    </script>
+
+</body>
+</html>
